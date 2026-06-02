@@ -1,0 +1,39 @@
+Phan 1 - Phan tich logic
+
+Cau hoi:
+Mac du da co Spring Security, tai sao tai khoan "user" khong phai ADMIN van co the truy cap duoc "/admin/orders" sau khi dang nhap?
+
+Tra loi:
+Nguyen nhan goc re nam o cau hinh SecurityFilterChain hien tai chi kiem tra trang thai xac thuc cua nguoi dung, chua co quy tac phan quyen theo vai tro cho cac duong dan quan tri.
+
+Trong cau hinh ban dau:
+
+.authorizeHttpRequests(authorize -> authorize
+    .requestMatchers("/").permitAll()
+    .anyRequest().authenticated()
+)
+
+Y nghia cua cau hinh nay la:
+
+1. requestMatchers("/").permitAll()
+   Duong dan goc "/" duoc phep truy cap cong khai, khong can dang nhap.
+
+2. anyRequest().authenticated()
+   Tat ca cac request con lai chi can nguoi dung da dang nhap hop le la duoc phep truy cap.
+
+Van de la "/admin/orders" khong duoc khai bao rieng voi dieu kien hasRole("ADMIN"). Vi vay, khi request den "/admin/orders", no khong khop voi rule permitAll("/") va se roi vao rule anyRequest().authenticated().
+
+Rule authenticated() chi tra loi cau hoi:
+"Nguoi dung da dang nhap chua?"
+
+Rule nay khong tra loi cau hoi:
+"Nguoi dung co vai tro ADMIN hay khong?"
+
+Do do, tai khoan "user" neu da dang nhap thanh cong, du chi co role USER, van duoc xem la authenticated. Vi cau hinh khong yeu cau role ADMIN cho "/admin/**", Spring Security se cho phep tai khoan nay truy cap "/admin/orders".
+
+Tom lai:
+Loi khong nam o Spring Security, ma nam o cau hinh phan quyen chua day du. He thong moi cau hinh xac thuc dang nhap, chua cau hinh kiem tra vai tro cho khu vuc quan tri. Can bo sung rule:
+
+.requestMatchers("/admin/**").hasRole("ADMIN")
+
+Rule nay phai duoc dat truoc anyRequest().authenticated(), vi Spring Security se xu ly cac rule theo thu tu khai bao tu tren xuong duoi.
